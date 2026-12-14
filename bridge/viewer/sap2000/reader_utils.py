@@ -130,16 +130,16 @@ def _pick_field_names_array(arrays: list[list[Any]]) -> list[Any] | None:
     """Returns the actual array object (not a copy) chosen as the column-name
     echo, so callers can exclude it by identity when picking the flat data
     array — needed because for a 1-row table both arrays have equal length
-    and can't be told apart by length alone (see _pick_flat_table_data)."""
-    for array in arrays:
-        if array and all(isinstance(item, str) for item in array):
-            lowered = [item.lower() for item in array]
-            if any(item in lowered for item in ("outputcase", "loadcase", "case", "frame", "object", "obj", "element", "elm")):
-                return array
-    for array in arrays:
-        if array and all(isinstance(item, str) for item in array):
-            return array
-    return None
+    and can't be told apart by length alone (see _pick_flat_table_data).
+
+    The data array is flat (rows x columns) and also all strings, so it can
+    contain words such as "Frame" and must never win on content: the column
+    names are the shortest all-string array (the first one when tied, as the
+    API returns the field names before the data)."""
+    candidates = [array for array in arrays if array and all(isinstance(item, str) for item in array)]
+    if not candidates:
+        return None
+    return min(candidates, key=len)
 
 
 def _pick_flat_table_data(arrays: list[list[Any]], width: int, exclude: list[Any] | None = None) -> list[Any]:

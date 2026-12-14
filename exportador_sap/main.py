@@ -200,7 +200,7 @@ class ListaCasillas(ttk.LabelFrame):  # pragma: no cover - interfaz
         cabecera.pack(fill="x", padx=6, pady=(4, 2))
         ttk.Button(cabecera, text="Todas", command=lambda: self._marcar(True)).pack(side="left")
         ttk.Button(cabecera, text="Ninguna", command=lambda: self._marcar(False)).pack(side="left", padx=4)
-        lienzo = tk.Canvas(self, height=170, highlightthickness=0)
+        lienzo = tk.Canvas(self, height=120, highlightthickness=0)
         barra = ttk.Scrollbar(self, orient="vertical", command=lienzo.yview)
         interior = ttk.Frame(lienzo)
         interior.bind("<Configure>", lambda _e: lienzo.configure(scrollregion=lienzo.bbox("all")))
@@ -229,8 +229,7 @@ class ElegirCasos(tk.Toplevel):  # pragma: no cover - interfaz
     def __init__(self, padre: tk.Misc, opciones: OpcionesCasos, al_aceptar, al_cancelar) -> None:
         super().__init__(padre)
         self.title("Casos y combinaciones")
-        self.geometry("440x560")
-        self.resizable(False, False)
+        self.minsize(460, 520)
         self.transient(padre)
         self.al_aceptar = al_aceptar
         self.al_cancelar = al_cancelar
@@ -240,7 +239,14 @@ class ElegirCasos(tk.Toplevel):  # pragma: no cover - interfaz
             self,
             text="Elige qué casos y combinaciones llevan todos los Excel. Los casos modales vienen desmarcados.",
             wraplength=400,
-        ).pack(padx=12, pady=(12, 4), anchor="w")
+        ).pack(side="top", padx=12, pady=(12, 4), anchor="w")
+        # Primero los botones y el mensaje, anclados abajo: así nunca quedan tapados por las listas.
+        self.linea = tk.StringVar(value="")
+        pie = ttk.Frame(self)
+        pie.pack(side="bottom", fill="x", padx=12, pady=(4, 12))
+        ttk.Button(pie, text="Cancelar", command=self.cancelar).pack(side="right")
+        ttk.Button(pie, text="Exportar", command=self.aceptar).pack(side="right", padx=6)
+        ttk.Label(self, textvariable=self.linea, wraplength=400).pack(side="bottom", padx=12, anchor="w")
         modales = set(opciones.modales)
         self.casos = ListaCasillas(
             self,
@@ -249,15 +255,9 @@ class ElegirCasos(tk.Toplevel):  # pragma: no cover - interfaz
             set(marcar_casos),
             etiqueta=lambda n: f"{n}  (modal)" if n in modales else n,
         )
-        self.casos.pack(fill="x", padx=12, pady=4)
+        self.casos.pack(side="top", fill="both", expand=True, padx=12, pady=4)
         self.combos = ListaCasillas(self, "Combinaciones", opciones.combinaciones, set(marcar_combos))
-        self.combos.pack(fill="x", padx=12, pady=4)
-        self.linea = tk.StringVar(value="")
-        ttk.Label(self, textvariable=self.linea, wraplength=400).pack(padx=12, anchor="w")
-        pie = ttk.Frame(self)
-        pie.pack(fill="x", padx=12, pady=(4, 12))
-        ttk.Button(pie, text="Cancelar", command=self.cancelar).pack(side="right")
-        ttk.Button(pie, text="Exportar", command=self.aceptar).pack(side="right", padx=6)
+        self.combos.pack(side="top", fill="both", expand=True, padx=12, pady=4)
         self.grab_set()
 
     def aceptar(self) -> None:

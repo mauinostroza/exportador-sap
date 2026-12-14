@@ -104,3 +104,27 @@ def test_la_reconexion_no_cambia_el_modelo_ni_las_unidades():
     modelo = _Model(r"C:\Proyectos\puente.sdb")
     conectar(_BuscadorSimulado(modelo, fallos=0))
     assert modelo.llamadas_unidades == 1  # solo la llamada inocua de comprobación
+
+
+def test_el_grupo_de_iconos_del_exe_tiene_todos_los_tamanos():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("verificar", RAIZ / "scripts" / "verificar_icono_exe.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    datos = ICONO.read_bytes()
+    cantidad = struct.unpack_from("<H", datos, 4)[0]
+    # GRPICONDIR como lo guarda el .exe: cada entrada de 14 bytes (id en lugar de desplazamiento).
+    grupo = bytearray(struct.pack("<HHH", 0, 1, cantidad))
+    for i in range(cantidad):
+        grupo += datos[6 + 16 * i : 6 + 16 * i + 12] + struct.pack("<H", i + 1)
+    assert modulo.tamanos_de_grupo(bytes(grupo)) == TAMANOS_ESPERADOS
+
+
+def test_las_entradas_del_icono_no_van_comprimidas():
+    # Pillow guarda el 256 como PNG; PyInstaller y el Explorador prefieren DIB sin comprimir.
+    datos = ICONO.read_bytes()
+    cantidad = struct.unpack_from("<H", datos, 4)[0]
+    for i in range(cantidad):
+        offset = struct.unpack_from("<I", datos, 6 + 16 * i + 12)[0]
+        assert datos[offset : offset + 4] != b"\x89PNG"

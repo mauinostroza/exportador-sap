@@ -30,18 +30,21 @@ Invoke-Native $venvPython -m pytest -q --noconftest tests\test_exportador_sap.py
 $catalogo = "exportador_sap\catalogo_modulos.json"
 if (-not (Test-Path $catalogo)) { throw "Falta $catalogo" }
 # El icono es un .ico ya generado y commiteado (scripts/generar_icono.py): no se genera aquí.
-if (-not (Test-Path "exportador_sap\recursos\icono.ico")) { throw "Falta el icono exportador_sap\recursos\icono.ico" }
+# Ruta absoluta: PyInstaller la resuelve mejor así y el icono queda incrustado en el .exe (RT_GROUP_ICON).
+$icono = (Resolve-Path "exportador_sap\recursos\icono.ico").Path
 
 Invoke-Native $venvPython -m PyInstaller --noconfirm --clean --onefile --windowed --paths . `
     --name ExportadorSAP --distpath exportador_dist --workpath exportador_build `
     --add-data "$catalogo;." `
-    --add-data "exportador_sap\recursos\icono.ico;." --icon exportador_sap\recursos\icono.ico `
+    --add-data "$icono;." --icon $icono `
     --hidden-import win32com.client.dynamic --hidden-import pythoncom --hidden-import openpyxl `
     --hidden-import bridge.viewer.sap2000.reader_utils `
     exportador_sap\main.py
 
 $exe = Join-Path $repo "exportador_dist\ExportadorSAP.exe"
 if (-not (Test-Path $exe -PathType Leaf)) { throw "No se generó $exe." }
+# El icono debe ir dentro del .exe (si no, el Explorador muestra el genérico aunque la ventana tenga el suyo).
+Invoke-Native $venvPython scripts\verificar_icono_exe.py $exe
 if (Test-Path (Join-Path $repo "exportador_dist\_internal")) { throw "Debe ser un solo .exe, sin carpeta _internal." }
 
 $dir = "exportador_zip"
@@ -58,6 +61,7 @@ Exportador SAP2000 -> Excel
 
 Para Element Forces - Frames se exportan solo las barras seleccionadas en SAP2000 (todas si no hay selección).
 El programa lee en tonf y m (las de la web) y deja las unidades de SAP2000 como estaban. Cada Excel lleva la fila de unidades, así que la web lo entiende sin ambigüedad.
+Si el Explorador de Windows muestra todavía el icono antiguo, es la caché de iconos: copia ExportadorSAP.exe a otra carpeta o renómbralo.
 Windows puede avisar con SmartScreen la primera vez (el programa no está firmado): «Más información» > «Ejecutar de todas formas».
 "@
 Set-Content -Path (Join-Path $dir "README.txt") -Value $leeme -Encoding UTF8

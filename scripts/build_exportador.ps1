@@ -29,10 +29,13 @@ Invoke-Native $venvPython -m pytest -q --noconftest tests\test_exportador_sap.py
 
 $catalogo = "exportador_sap\catalogo_modulos.json"
 if (-not (Test-Path $catalogo)) { throw "Falta $catalogo" }
+# El icono es un .ico ya generado y commiteado (scripts/generar_icono.py): no se genera aquí.
+if (-not (Test-Path "exportador_sap\recursos\icono.ico")) { throw "Falta el icono exportador_sap\recursos\icono.ico" }
 
 Invoke-Native $venvPython -m PyInstaller --noconfirm --clean --onefile --windowed --paths . `
     --name ExportadorSAP --distpath exportador_dist --workpath exportador_build `
     --add-data "$catalogo;." `
+    --add-data "exportador_sap\recursos\icono.ico;." --icon exportador_sap\recursos\icono.ico `
     --hidden-import win32com.client.dynamic --hidden-import pythoncom --hidden-import openpyxl `
     --hidden-import bridge.viewer.sap2000.reader_utils `
     exportador_sap\main.py
@@ -49,7 +52,7 @@ $leeme = @"
 Exportador SAP2000 -> Excel
 ===========================
 1. Abre tu modelo en SAP2000 (guardado y analizado).
-2. Ejecuta ExportadorSAP.exe, marca los módulos que vas a usar y pulsa «Generar Excel».
+2. Ejecuta ExportadorSAP.exe, marca los módulos que vas a usar y pulsa «Generar Excel». Elige casos y combinaciones en la ventana que aparece y pulsa «Exportar». Si abriste SAP2000 o cambiaste de modelo después, pulsa «Actualizar conexión».
 3. Se crea un Excel por módulo en la carpeta EW_Excel junto al modelo (.sdb), con el nombre «<modelo> - <módulo>.xlsx».
 4. En el Workbench, abre el módulo y pulsa «Importar desde Excel».
 

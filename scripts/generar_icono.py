@@ -6,6 +6,7 @@ forma parte del .exe): ``python scripts/generar_icono.py``. El .ico generado se 
 
 from __future__ import annotations
 
+import struct
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -57,12 +58,48 @@ def portico(imagen: Image.Image) -> None:
     dibujo.rounded_rectangle((220, 896, 804, 916), radius=8, fill=CONTORNO)  # suelo
 
 
+def _entrada_bmp(imagen: Image.Image) -> bytes:
+    """Imagen en formato DIB (BMP sin cabecera de archivo), como lo espera PyInstaller y Explorer.
+
+    Pillow guarda el 256 comprimido en PNG; aquí todas las entradas van sin comprimir para que el icono
+    se incruste completo en el .exe.
+    """
+    ancho, alto = imagen.size
+    pixeles = imagen.convert("RGBA").tobytes()
+    filas = bytearray()
+    for y in range(alto - 1, -1, -1):  # DIB va de abajo arriba
+        fila = pixeles[y * ancho * 4 : (y + 1) * ancho * 4]
+        for i in range(0, len(fila), 4):
+            r, g, b, a = fila[i : i + 4]
+            filas += bytes((b, g, r, a))
+    mascara_fila = ((ancho + 31) // 32) * 4  # máscara AND 1 bit, toda a cero: manda el canal alfa
+    cabecera = struct.pack("<IiiHHIIiiII", 40, ancho, alto * 2, 1, 32, 0, len(filas), 0, 0, 0, 0)
+    return cabecera + bytes(filas) + bytes(mascara_fila * alto)
+
+
+def escribir_ico(imagen: Image.Image, ruta: Path, tamanos: tuple[int, ...] = TAMANOS) -> None:
+    entradas = []
+    for t in tamanos:
+        datos = _entrada_bmp(imagen.resize((t, t), Image.Resampling.LANCZOS))
+        entradas.append((t, datos))
+    cabecera = struct.pack("<HHH", 0, 1, len(entradas))
+    offset = 6 + 16 * len(entradas)
+    directorio = b""
+    cuerpo = b""
+    for t, datos in entradas:
+        ancho_byte = 0 if t >= 256 else t
+        directorio += struct.pack("<BBBBHHII", ancho_byte, ancho_byte, 0, 0, 1, 32, len(datos), offset)
+        cuerpo += datos
+        offset += len(datos)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_bytes(cabecera + directorio + cuerpo)
+
+
 def main() -> None:
     grande = fondo()
     portico(grande)
     final = grande.resize((256, 256), Image.Resampling.LANCZOS)
-    SALIDA.parent.mkdir(parents=True, exist_ok=True)
-    final.save(SALIDA, format="ICO", sizes=[(t, t) for t in TAMANOS])
+    escribir_ico(final, SALIDA)
     print(f"Creado {SALIDA}")
 
 

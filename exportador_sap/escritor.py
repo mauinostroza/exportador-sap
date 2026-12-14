@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
 
 HOJA_INFO = "EW_Info"
 MAX_NOMBRE_HOJA = 31
@@ -45,6 +46,21 @@ def _numero(valor: Any) -> Any:
         return texto
 
 
+# Un texto que empieza por «=» lo guardaría openpyxl como fórmula y Excel la ejecutaría al abrir el archivo
+# (los nombres de nudos, secciones, grupos y combinaciones vienen del modelo, que puede ser de terceros).
+# Se escribe como texto explícito: el valor leído es idéntico, solo que nunca se evalúa.
+PREFIJOS_FORMULA = ("=", "+", "-", "@")
+
+
+def _celda(libro_hoja: Any, valor: Any) -> Any:
+    v = _numero(valor)
+    if isinstance(v, str) and v.startswith(PREFIJOS_FORMULA):
+        c = WriteOnlyCell(libro_hoja, value=v)
+        c.data_type = "s"
+        return c
+    return v
+
+
 def nombre_hoja(nombre: str) -> str:
     for c in '[]:*?/\\':
         nombre = nombre.replace(c, " ")
@@ -63,14 +79,14 @@ def escribir_excel(ruta: str, tablas: list[TablaExcel], info: InfoExcel) -> None
         usados.add(nombre)
         hoja = libro.create_sheet(nombre)
         hoja.append([f"TABLE:  {t.nombre}"])
-        hoja.append(list(t.columnas))
-        hoja.append(list(t.unidades))
+        hoja.append([_celda(hoja, v) for v in t.columnas])
+        hoja.append([_celda(hoja, v) for v in t.unidades])
         for fila in t.filas:
-            hoja.append([_numero(v) for v in fila])
+            hoja.append([_celda(hoja, v) for v in fila])
     hoja = libro.create_sheet(HOJA_INFO)
-    hoja.append(["Módulo", info.modulo])
-    hoja.append(["Modelo", info.modelo])
-    hoja.append(["Versión de SAP2000", info.version_sap])
+    hoja.append(["Módulo", _celda(hoja, info.modulo)])
+    hoja.append(["Modelo", _celda(hoja, info.modelo)])
+    hoja.append(["Versión de SAP2000", _celda(hoja, info.version_sap)])
     hoja.append(["Unidades", info.unidades])
     hoja.append(["Versión del exportador", info.version_exportador])
     hoja.append(["Generado", info.generado])

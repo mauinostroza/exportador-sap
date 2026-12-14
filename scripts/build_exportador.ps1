@@ -21,8 +21,8 @@ function Invoke-Native {
 Invoke-Native cmd.exe /c "$Python -m venv .exportador-venv"
 $venvPython = Join-Path $repo ".exportador-venv\Scripts\python.exe"
 Invoke-Native $venvPython -c "import sys; assert sys.version_info[:2] == (3, 12), f'Requiere Python 3.12, se encontró {sys.version}'"
-Invoke-Native $venvPython -m pip install --upgrade pip
-Invoke-Native $venvPython -m pip install openpyxl==3.1.5 pywin32 pyinstaller pytest
+# Versiones y hashes fijados en requirements-build.txt (se regenera desde requirements-build.in).
+Invoke-Native $venvPython -m pip install --require-hashes --no-deps -r requirements-build.txt
 
 # Antes de compilar: el núcleo debe pasar sus pruebas.
 Invoke-Native $venvPython -m pytest -q --noconftest tests\test_exportador_sap.py

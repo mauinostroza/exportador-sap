@@ -284,3 +284,41 @@ def test_varios_modulos_un_excel_cada_uno_y_cada_tabla_se_lee_una_vez(tmp_path):
     # 4 tablas distintas entre los dos módulos: se leen 4 veces en total, no 6.
     assert len(modelo.unidades_vistas) == 4
     assert modelo.unidades == 6
+
+
+def test_textos_con_prefijo_de_formula_se_guardan_como_texto(tmp_path):
+    tabla = TablaExcel(
+        "T",
+        ["Nombre", "Valor"],
+        ["Text", "Text"],
+        [["=1+1", "x"], ['=HYPERLINK("http://x","y")', "+cmd"], ["@SUM(1)", "-ab"], ["-5", 2.5]],
+    )
+    info = InfoExcel("m", "=modelo", "23", "u", 1, "g")
+    ruta = str(tmp_path / "f.xlsx")
+    escribir_excel(ruta, [tabla], info)
+    libro = load_workbook(ruta)
+    celdas = [c for fila in libro["T"].iter_rows(min_row=4) for c in fila]
+    assert [c.value for c in celdas] == ["=1+1", "x", '=HYPERLINK("http://x","y")', "+cmd", "@SUM(1)", "-ab", -5, 2.5]
+    assert all(c.data_type != "f" for c in celdas)  # ninguna es fórmula
+    assert libro["EW_Info"]["B2"].value == "=modelo"
+    assert libro["EW_Info"]["B2"].data_type == "s"
+
+
+def test_aviso_si_no_se_puede_restaurar_la_seleccion_de_casos(tmp_path):
+    modelo = FalsoModelo(_tablas())
+
+    def sin_lectura(*_a):
+        raise RuntimeError("firma no soportada")
+
+    modelo.DatabaseTables.GetLoadCasesSelectedForDisplay = sin_lectura
+    _ruta, mensaje = exportar_modulos(_con(modelo, tmp_path / "m.sdb"), [_modulo()], ahora=AHORA)[0]
+    assert "no se pudo leer la selección previa" in mensaje
+    assert "firma no soportada" in mensaje
+    assert modelo.unidades == 6  # las unidades sí se restauran
+    assert modelo.DatabaseTables.mostrados_casos == [["DEAD", "SISMO"]]  # no se restauró nada: se avisa
+
+
+def test_sin_aviso_si_la_seleccion_se_restaura(tmp_path):
+    modelo = FalsoModelo(_tablas())
+    _ruta, mensaje = exportar_modulos(_con(modelo, tmp_path / "m.sdb"), [_modulo()], ahora=AHORA)[0]
+    assert "selección previa" not in mensaje

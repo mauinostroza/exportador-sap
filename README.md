@@ -18,9 +18,16 @@ El programa fuerza unidades tonf y m y escribe la fila de unidades en cada hoja.
 - `exportador_sap/`: núcleo (COM, lectura de tablas, escritura de Excel) y ventana (tkinter).
 - `exportador_sap/catalogo_modulos.json`: catálogo módulo → tablas. Es una copia del que usa la web del Workbench
   (`web/src/comun/excelSap/catalogo_modulos.json`). Se actualiza desde ahí, no a mano.
-- `bridge/viewer/sap2000/reader_utils.py`: lector de tablas de SAP2000, copia del que usa el puente.
+- `bridge/viewer/sap2000/reader_utils.py`: lector de tablas de SAP2000, recortado del que usa el puente (solo lo que usa el exportador).
 - Pruebas: `python -m pytest -q --noconftest tests/test_exportador_sap.py` (sin SAP2000; Windows no es necesario).
 - Compilación: `scripts\build_exportador.ps1` en Windows con Python 3.12, o la acción «Build Exportador SAP2000»
   (manual). La acción publica `ExportadorSAP.zip` y `SHA256SUMS-exportador.txt` como release `exportador-vN`.
 
 Repositorio privado. Requiere SAP2000 instalado y con licencia para la lectura por COM.
+
+## Compilación reproducible
+
+`requirements-build.txt` fija versiones y hashes (se instala con `--require-hashes`). Para actualizarlo, edita
+`requirements-build.in` y ejecuta `uv pip compile --python-platform windows --python-version 3.12 --generate-hashes
+requirements-build.in -o requirements-build.txt`. El workflow compila con `contents: read` y solo el trabajo de
+publicación tiene `contents: write`.

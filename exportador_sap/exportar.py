@@ -48,8 +48,12 @@ def _nombres(resultado: Any) -> list[str]:
 
 
 @contextmanager
-def casos_visibles(model: Any):
-    """Marca todos los casos y combinaciones «para mostrar» (las tablas solo traen los marcados) y restaura."""
+def casos_visibles(model: Any, avisos: list[str] | None = None):
+    """Marca todos los casos y combinaciones «para mostrar» (las tablas solo traen los marcados) y restaura.
+
+    Si no se puede leer la selección previa no se puede restaurar: se deja todo marcado y se añade un aviso
+    a ``avisos`` (nunca en silencio).
+    """
     db = model.DatabaseTables
     casos = _nombres(model.LoadCases.GetNameList())
     combos = _nombres(model.RespCombo.GetNameList())
@@ -58,8 +62,13 @@ def casos_visibles(model: Any):
     try:
         antes_casos = _nombres(db.GetLoadCasesSelectedForDisplay(0, []))
         antes_combos = _nombres(db.GetLoadCombinationsSelectedForDisplay(0, []))
-    except Exception:
-        pass  # sin lectura de la selección previa no se puede restaurar: se deja todo marcado
+    except Exception as exc:
+        antes_casos = antes_combos = None
+        if avisos is not None:
+            avisos.append(
+                "no se pudo leer la selección previa de casos y combinaciones «para mostrar» "
+                f"({exc}): en SAP2000 quedan marcados todos; vuelve a elegirlos si lo necesitas"
+            )
     try:
         db.SetLoadCasesSelectedForDisplay(casos)
         db.SetLoadCombinationsSelectedForDisplay(combos)
@@ -107,10 +116,11 @@ def exportar_modulos(
     seleccion = barras_seleccionadas(model)
     leidas: dict[str, tuple[list[str], list[list[Any]], list[str]]] = {}
     resultados: list[tuple[str, str]] = []
-    with unidades_ton_m(model), casos_visibles(model):
+    avisos_sap: list[str] = []
+    with unidades_ton_m(model), casos_visibles(model, avisos_sap):
         for modulo in modulos:
             pedidas = [(t, True) for t in modulo.tablas] + [(t, False) for t in modulo.opcionales]
-            avisos: list[str] = []
+            avisos: list[str] = list(avisos_sap)
             tablas: list[TablaExcel] = []
             for i, (nombre, obligatoria) in enumerate(pedidas, 1):
                 clave = resolver_clave(nombre, disponibles)

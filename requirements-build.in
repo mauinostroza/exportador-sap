@@ -1,0 +1,7 @@
+# Dependencias de compilación del exportador (Windows, Python 3.12). Versiones fijadas con hashes en
+# requirements-build.txt; para actualizar: uv pip compile --python-platform windows --python-version 3.12 \
+#   --generate-hashes requirements-build.in -o requirements-build.txt
+openpyxl==3.1.5
+pywin32
+pyinstaller
+pytest

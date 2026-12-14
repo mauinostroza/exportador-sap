@@ -52,7 +52,7 @@ $leeme = @"
 Exportador SAP2000 -> Excel
 ===========================
 1. Abre tu modelo en SAP2000 (guardado y analizado).
-2. Ejecuta ExportadorSAP.exe, marca los módulos que vas a usar y pulsa «Generar Excel». Si abriste SAP2000 o cambiaste de modelo después, pulsa «Actualizar conexión».
+2. Ejecuta ExportadorSAP.exe, marca los módulos que vas a usar y pulsa «Generar Excel». Elige casos y combinaciones en la ventana que aparece y pulsa «Exportar». Si abriste SAP2000 o cambiaste de modelo después, pulsa «Actualizar conexión».
 3. Se crea un Excel por módulo en la carpeta EW_Excel junto al modelo (.sdb), con el nombre «<modelo> - <módulo>.xlsx».
 4. En el Workbench, abre el módulo y pulsa «Importar desde Excel».
 

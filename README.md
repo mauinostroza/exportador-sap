@@ -7,7 +7,7 @@ Ese Excel es el que importa la web del Workbench («Importar desde Excel»).
 
 1. Abre el modelo en SAP2000, guárdalo y ejecuta el análisis.
 2. Descarga `ExportadorSAP.zip` desde [Releases](../../releases), descomprímelo y ejecuta `ExportadorSAP.exe`.
-3. Marca los módulos y pulsa «Generar Excel».
+3. Marca los módulos y pulsa «Generar Excel». Se abre una ventana para elegir casos de carga y combinaciones (los modales vienen desmarcados); la misma elección vale para todos los Excel.
 4. El Excel se crea en `EW_Excel`, junto al archivo `.sdb`, con el nombre «<modelo> - <módulo>.xlsx».
 
 Para Element Forces - Frames se exportan solo las barras seleccionadas (todas si no hay selección).

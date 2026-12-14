@@ -1,0 +1,39 @@
+name: Build Exportador SAP2000
+
+# Compila ExportadorSAP.exe y publica ExportadorSAP.zip como release (no solo artefacto).
+# Solo manual: pestaña Actions, botón "Run workflow".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Construir ExportadorSAP.zip
+        shell: pwsh
+        run: .\scripts\build_exportador.ps1
+
+      - name: Publicar release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Select-String -Path exportador_sap\version.py -Pattern 'EXPORTADOR_VERSION = (\d+)').Matches[0].Groups[1].Value
+          $tag = "exportador-v$version"
+          $archivos = @("ExportadorSAP.zip", "SHA256SUMS-exportador.txt")
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $archivos --clobber
+          } else {
+            gh release create $tag $archivos --title "Exportador SAP2000 v$version" --notes "Compilado desde $env:GITHUB_SHA. Verifica el archivo con SHA256SUMS-exportador.txt."
+          }
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo publicar el release $tag" }

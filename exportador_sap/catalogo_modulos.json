@@ -1,0 +1,101 @@
+[
+  {
+    "id": "placa_base",
+    "titulo": "Placa base",
+    "archivo": "Placa base",
+    "tablas": [
+      "Joint Reactions",
+      "Joint Coordinates",
+      "Connectivity - Frame",
+      "Frame Section Assignments",
+      "Frame Section Properties 01 - General"
+    ],
+    "opcionales": ["Base Reactions", "Combination Definitions"]
+  },
+  {
+    "id": "acero_aisc360",
+    "titulo": "Acero AISC 360",
+    "archivo": "Acero AISC 360",
+    "tablas": [
+      "Element Forces - Frames",
+      "Connectivity - Frame",
+      "Joint Coordinates",
+      "Frame Section Assignments"
+    ],
+    "opcionales": ["Combination Definitions"]
+  },
+  {
+    "id": "hormigon_viga",
+    "titulo": "Hormigón viga",
+    "archivo": "Hormigon viga",
+    "tablas": [
+      "Element Forces - Frames",
+      "Connectivity - Frame",
+      "Joint Coordinates",
+      "Frame Section Assignments"
+    ],
+    "opcionales": ["Combination Definitions"]
+  },
+  {
+    "id": "diagrama",
+    "titulo": "Diagrama de interacción",
+    "archivo": "Diagrama de interaccion",
+    "tablas": ["Element Forces - Frames", "Groups 3 - Assignments", "Frame Section Assignments"],
+    "opcionales": ["Combination Definitions"]
+  },
+  {
+    "id": "equilibrio",
+    "titulo": "Equilibrio plástico",
+    "archivo": "Equilibrio plastico",
+    "tablas": [
+      "Element Forces - Frames",
+      "Groups 3 - Assignments",
+      "Connectivity - Frame",
+      "Joint Coordinates"
+    ],
+    "opcionales": ["Combination Definitions"]
+  },
+  {
+    "id": "zapata_biaxial",
+    "titulo": "Zapata biaxial",
+    "archivo": "Zapata biaxial",
+    "tablas": ["Joint Reactions", "Joint Coordinates", "Combination Definitions"],
+    "opcionales": ["Base Reactions"]
+  },
+  {
+    "id": "fundaciones",
+    "titulo": "Fundaciones",
+    "archivo": "Fundaciones",
+    "tablas": [
+      "Joint Reactions",
+      "Joint Coordinates",
+      "Groups 3 - Assignments",
+      "Connectivity - Frame",
+      "Frame Section Assignments"
+    ],
+    "opcionales": ["Base Reactions", "Combination Definitions"]
+  },
+  {
+    "id": "str2fund",
+    "titulo": "str2fund",
+    "archivo": "str2fund",
+    "tablas": [
+      "Joint Reactions",
+      "Joint Coordinates",
+      "Connectivity - Frame",
+      "Frame Section Assignments",
+      "Frame Section Properties 01 - General",
+      "Material Properties 01 - General",
+      "Material Properties 02 - Basic Mechanical Properties",
+      "Groups 3 - Assignments"
+    ],
+    "opcionales": ["Base Reactions", "Combination Definitions"]
+  },
+  {
+    "id": "espectro",
+    "titulo": "Espectro NCh2003",
+    "archivo": "Espectro NCh2003",
+    "tablas": ["Modal Participating Mass Ratios"],
+    "opcionales": []
+  }
+]

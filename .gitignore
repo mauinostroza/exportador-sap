@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.exportador-venv/
+exportador_dist/
+exportador_build/
+exportador_zip/
+*.spec
+ExportadorSAP.zip
+SHA256SUMS-exportador.txt

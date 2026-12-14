@@ -322,3 +322,20 @@ def test_sin_aviso_si_la_seleccion_se_restaura(tmp_path):
     modelo = FalsoModelo(_tablas())
     _ruta, mensaje = exportar_modulos(_con(modelo, tmp_path / "m.sdb"), [_modulo()], ahora=AHORA)[0]
     assert "selección previa" not in mensaje
+
+
+def test_lee_tabla_cuyos_datos_contienen_palabras_de_cabecera():
+    """Groups 3 - Assignments: los datos («Frame») no se confunden con los nombres de columna."""
+    from exportador_sap.tablas import leer_tabla
+
+    cols = ["GroupName", "ObjectType", "ObjectLabel"]
+    filas = [["Mesa correa", "Frame", "94"], ["Proyectado", "Frame", "37"]]
+
+    class Db:
+        def GetTableForDisplayArray(self, clave, *_a):
+            plano = [v for f in filas for v in f]
+            return (clave, 0, tuple(cols), len(filas), tuple(plano), 0)
+
+    columnas, datos = leer_tabla(Db(), "Groups 3 - Assignments")
+    assert columnas == cols
+    assert datos == filas

@@ -22,6 +22,12 @@ def abrir_en_explorador(ruta: str) -> None:  # pragma: no cover - solo Windows
         subprocess.Popen(["explorer", "/select,", os.path.normpath(ruta)])
 
 
+def ruta_icono() -> str:
+    """Icono de la ventana: en el .exe va dentro del paquete; en desarrollo, junto al código."""
+    base = getattr(sys, "_MEIPASS", None) or os.path.join(os.path.dirname(os.path.abspath(__file__)), "recursos")
+    return os.path.join(base, "icono.ico")
+
+
 class Ventana:  # pragma: no cover - interfaz
     def __init__(self, raiz: tk.Tk, modulos: list[Modulo]) -> None:
         self.raiz = raiz
@@ -30,11 +36,16 @@ class Ventana:  # pragma: no cover - interfaz
         self.modulos = modulos
         self.conexion: Conexion | None = None
         raiz.title(f"Exportador SAP2000 → Excel (v{EXPORTADOR_VERSION})")
+        try:
+            raiz.iconbitmap(ruta_icono())
+        except tk.TclError:  # sin icono no pasa nada: la ventana funciona igual
+            pass
         raiz.geometry("440x600")
         raiz.resizable(False, False)
         self.estado_sap = tk.StringVar(value="Conectando con SAP2000…")
         ttk.Label(raiz, textvariable=self.estado_sap, wraplength=390).pack(padx=12, pady=(12, 4), anchor="w")
-        self.reintentar = ttk.Button(raiz, text="Reintentar", command=self.conectar)
+        self.actualizar = ttk.Button(raiz, text="Actualizar conexión", command=self.conectar)
+        self.actualizar.pack(padx=12, anchor="w")
         ttk.Label(raiz, text="Módulos que vas a usar:").pack(padx=12, pady=(8, 0), anchor="w")
         marco = ttk.Frame(raiz)
         marco.pack(fill="both", expand=True, padx=12, pady=4)
@@ -63,7 +74,9 @@ class Ventana:  # pragma: no cover - interfaz
             c.state(estado)
 
     def conectar(self) -> None:
-        self.reintentar.pack_forget()
+        """Vuelve a buscar SAP2000: refresca modelo, versión y estado. No abre ni modifica nada."""
+        self.actualizar.state(["disabled"])
+        self.habilitar(False)
         self.estado_sap.set("Conectando con SAP2000…")
         self.hilo(self._conectar, self._conectado)
 
@@ -77,6 +90,7 @@ class Ventana:  # pragma: no cover - interfaz
             pythoncom.CoUninitialize()
 
     def _conectado(self, resultado: Conexion | Exception) -> None:
+        self.actualizar.state(["!disabled"])
         if isinstance(resultado, Conexion):
             self.conexion = resultado
             self.estado_sap.set(
@@ -84,8 +98,9 @@ class Ventana:  # pragma: no cover - interfaz
             )
             self.habilitar(True)
         else:
+            self.conexion = None
             self.estado_sap.set(str(resultado))
-            self.reintentar.pack(padx=12, anchor="w")
+            self.habilitar(False)
 
     def exportar(self) -> None:
         elegidos = [m for m, v in self.marcas if v.get()]

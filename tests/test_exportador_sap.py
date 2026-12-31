@@ -339,3 +339,23 @@ def test_lee_tabla_cuyos_datos_contienen_palabras_de_cabecera():
     columnas, datos = leer_tabla(Db(), "Groups 3 - Assignments")
     assert columnas == cols
     assert datos == filas
+
+
+def test_unidades_y_nombres_como_en_el_excel_de_sap2000(tmp_path):
+    """Cabeceras y unidades tomadas de exportaciones reales de SAP2000 (v17 a v23)."""
+    cols = "ComboName ComboType AutoDesign CaseType CaseName ScaleFactor".split()
+    tablas = {
+        # La API devuelve vacías las unidades de texto, «Yes/No» y «Unitless».
+        "Combination Definitions": (cols, [["101", "Linear Add", "No", "Linear Static", "1E5", 1.4]], [""] * 6),
+        "Joint Coordinates": (["Joint", "XorR", "SpecialJt"], [["19", 3.305, "Yes"]], ["", "m", ""]),
+    }
+    modulo = Modulo("x", "X", "X", tuple(tablas), ())
+    ruta, _ = exportar_modulo(_con(FalsoModelo(tablas), tmp_path / "m.sdb"), modulo, ahora=AHORA)
+    libro = load_workbook(ruta)
+    assert list(libro["Combination Definitions"].values) == [
+        ("TABLE:  Combination Definitions", None, None, None, None, None),
+        tuple(cols),
+        ("Text", "Text", "Yes/No", "Text", "Text", "Unitless"),
+        ("101", "Linear Add", "No", "Linear Static", "1E5", 1.4),
+    ]
+    assert list(libro["Joint Coordinates"].values)[2:] == [("Text", "m", "Yes/No"), ("19", 3.305, "Yes")]

@@ -10,6 +10,8 @@ from typing import Any
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 
+from exportador_sap.alias import COLUMNAS_TEXTO
+
 HOJA_INFO = "EW_Info"
 MAX_NOMBRE_HOJA = 31
 
@@ -52,8 +54,8 @@ def _numero(valor: Any) -> Any:
 PREFIJOS_FORMULA = ("=", "+", "-", "@")
 
 
-def _celda(libro_hoja: Any, valor: Any) -> Any:
-    v = _numero(valor)
+def _celda(libro_hoja: Any, valor: Any, texto: bool = False) -> Any:
+    v = str(valor) if texto and valor not in (None, "") else _numero(valor)
     if isinstance(v, str) and v.startswith(PREFIJOS_FORMULA):
         c = WriteOnlyCell(libro_hoja, value=v)
         c.data_type = "s"
@@ -81,8 +83,9 @@ def escribir_excel(ruta: str, tablas: list[TablaExcel], info: InfoExcel) -> None
         hoja.append([f"TABLE:  {t.nombre}"])
         hoja.append([_celda(hoja, v) for v in t.columnas])
         hoja.append([_celda(hoja, v) for v in t.unidades])
+        es_texto = [c in COLUMNAS_TEXTO for c in t.columnas]
         for fila in t.filas:
-            hoja.append([_celda(hoja, v) for v in fila])
+            hoja.append([_celda(hoja, v, x) for v, x in zip(fila, es_texto, strict=True)])
     hoja = libro.create_sheet(HOJA_INFO)
     hoja.append(["Módulo", _celda(hoja, info.modulo)])
     hoja.append(["Modelo", _celda(hoja, info.modelo)])

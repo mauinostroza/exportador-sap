@@ -77,8 +77,39 @@ UNIDAD_POR_COLUMNA: dict[str, str] = {
         )
     },
     "Period": "Sec",
+    # SAP2000 devuelve vacía por la API la unidad de estas columnas; su Excel escribe «Unitless» o «Yes/No».
     **{c: "Unitless" for c in ("StepNum", "UX", "UY", "UZ", "RX", "RY", "RZ")},
+    **{c: "Unitless" for c in ("SumUX", "SumUY", "SumUZ", "SumRX", "SumRY", "SumRZ")},
+    **{c: "Unitless" for c in ("ScaleFactor", "U12", "AMod", "A2Mod", "A3Mod", "JMod")},
+    **{c: "Unitless" for c in ("I2Mod", "I3Mod", "MMod", "WMod")},
+    **{c: "Yes/No" for c in ("SpecialJt", "IsCurved", "AutoDesign", "ConcCol", "ConcBeam")},
+    **{c: "Yes/No" for c in ("FromFile", "TempDepend")},
     "E1": "Tonf/m2",
     "G12": "Tonf/m2",
     "UnitWeight": "Tonf/m3",
 }
+
+# Columnas con nombres del modelo: SAP2000 las exporta como texto aunque el nombre sea un número (nudo «19»).
+COLUMNAS_TEXTO = frozenset(
+    {
+        "Joint",
+        "JointI",
+        "JointJ",
+        "Frame",
+        "FrameElem",
+        "OutputCase",
+        "ComboName",
+        "CaseName",
+        "GroupName",
+        "ObjectLabel",
+        "SectionName",
+        "AutoSelect",
+        "AnalSect",
+        "DesignSect",
+        "MatProp",
+        "Material",
+        "Grade",
+        "GUID",
+        "Notes",
+    }
+)
